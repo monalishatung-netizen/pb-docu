@@ -21,16 +21,17 @@ jobs:
             cp -f "$FOUND_WF" ".github/workflows/$(basename "$FOUND_WF")"
           fi
 
-      - name: Locate Android project root
+      - name: Locate valid Android project root (with app directory)
         id: locate_root
         run: |
-          GRADLE_FILE=$(find . -maxdepth 4 -name "build.gradle.kts" -not -path "*/app/*" | head -n 1)
-          if [ -z "$GRADLE_FILE" ]; then
-            echo "Error: Root build.gradle.kts not found"
+          APP_DIR=$(find . -maxdepth 4 -type d -name "app" | head -n 1)
+          if [ -z "$APP_DIR" ]; then
+            echo "Error: 'app' directory not found anywhere in the repository."
             exit 1
           fi
-          PROJECT_DIR=$(dirname "$GRADLE_FILE")
+          PROJECT_DIR=$(dirname "$APP_DIR")
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Found app directory at: $APP_DIR"
           echo "Using project directory: $PROJECT_DIR"
 
       - name: Set up Java (JDK 21)
