@@ -39,12 +39,18 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Grant execute permission to gradlew
-        run: chmod +x "${{ steps.locate_root.outputs.project_dir }}/gradlew"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build Debug APK
         working-directory: ${{ steps.locate_root.outputs.project_dir }}
-        run: ./gradlew assembleDebug
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
